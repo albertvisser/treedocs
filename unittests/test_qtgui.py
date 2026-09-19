@@ -287,15 +287,15 @@ class TestMainGui:
         assert capsys.readouterr().out == (
                 "called Application.__init__\n"
                  "called MainWindow.__init__\n"
-                 "called MainWindow.move with args (10, 10)\n"
+                 "called MainGui.move with args (10, 10)\n"
                  "called Icon.__init__ with arg str\n"
-                 "called MainWindow.setWindowIcon\n"
+                 "called MainGui.setWindowIcon with arg QIcon\n"
                  "called TrayIcon.__init__\n"
                  "called TrayIcon.setToolTip with args ('Click to revive DocTree',)\n"
                  f"called Signal.connect with args ({testobj.revive},)\n"
                  "called TrayIcon.hide\n"
-                 "called MainWindow.resize with args (1, 2)\n"
-                 "called MainWindow.setWindowTitle with arg `title`\n")
+                 "called MainGui.resize with args (1, 2)\n"
+                 "called MainGui.setWindowTitle with arg 'title'\n")
 
     def test_create_splitter(self, monkeypatch, capsys):
         """unittest for MainGui.create_splitter
@@ -307,8 +307,8 @@ class TestMainGui:
         testobj.create_splitter()
         assert isinstance(testobj.splitter, testee.qtw.QSplitter)
         assert capsys.readouterr().out == (
-                "called Splitter.__init__\n"
-                "called MainWidget.setCentralWidget with arg `MockSplitter`\n")
+                f"called Splitter.__init__ with args ({testobj},) {{}}\n"
+                "called MainWindow.setCentralWidget with arg Splitter\n")
 
     def test_tree_on_left(self, monkeypatch, capsys):
         """unittest for MainGui.tree_on_left
@@ -316,12 +316,12 @@ class TestMainGui:
         monkeypatch.setattr(testee, 'TreePanel', MockTree)
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.splitter = mockqtw.MockSplitter()
-        assert capsys.readouterr().out == "called Splitter.__init__\n"
+        assert capsys.readouterr().out == "called Splitter.__init__ with args () {}\n"
         testobj.create_tree_on_left()
         assert isinstance(testobj.tree, testee.TreePanel)
         assert capsys.readouterr().out == (
                 f"called TreePanel.__init__ with args ({testobj},)\n"
-                "called Splitter.addWidget with arg MockTree\n")
+                "called Splitter.addWidget with arg Tree\n")
 
     def test_editor_on_right(self, monkeypatch, capsys):
         """unittest for MainGui.editor_on_right
@@ -329,13 +329,13 @@ class TestMainGui:
         monkeypatch.setattr(testee, 'EditorPanel', MockEditorPanel)
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.splitter = mockqtw.MockSplitter()
-        assert capsys.readouterr().out == "called Splitter.__init__\n"
+        assert capsys.readouterr().out == "called Splitter.__init__ with args () {}\n"
         testobj.create_editor_on_right()
         assert isinstance(testobj.editor, testee.EditorPanel)
         assert capsys.readouterr().out == (
                 f"called EditorPanel.__init__ with args ({testobj},)\n"
                 "called Editor.setReadOnly with arg True\n"
-                "called Splitter.addWidget with arg MockEditorPanel\n")
+                "called Splitter.addWidget with arg EditorPanel\n")
 
     def test_statusbar_at_bottom(self, monkeypatch, capsys):
         """unittest for MainGui.statusbar_at_bottom
@@ -345,7 +345,7 @@ class TestMainGui:
         testobj.create_statusbar_at_bottom()
         assert isinstance(testobj.statusbar, mockqtw.MockStatusBar)
         assert capsys.readouterr().out == ("called MainWindow.statusBar\n"
-                                           "called StatusBar.__init__ with args ()\n"
+                                           "called StatusBar.__init__ with args () {}\n"
                                            "called StatusBar.showMessage with arg `Ready`\n")
 
     def test_create_menu(self, monkeypatch, capsys, expected_output):
@@ -486,14 +486,14 @@ class TestMainGui:
                                            "called Action.__init__ with args ()\n")
         testobj.disable_menu()
         assert testobj.menu_disabled
-        assert capsys.readouterr().out == ("called Menu.setDisabled with arg 'True'\n"
-                                           "called Menu.setDisabled with arg 'True'\n"
-                                           "called Action.setDisabled with arg `True`\n")
+        assert capsys.readouterr().out == ("called Menu.setDisabled with arg True\n"
+                                           "called Menu.setDisabled with arg True\n"
+                                           "called Action.setDisabled with arg True\n")
         testobj.disable_menu(False)
         assert not testobj.menu_disabled
-        assert capsys.readouterr().out == ("called Menu.setDisabled with arg 'False'\n"
-                                           "called Menu.setDisabled with arg 'False'\n"
-                                           "called Action.setDisabled with arg `False`\n")
+        assert capsys.readouterr().out == ("called Menu.setDisabled with arg False\n"
+                                           "called Menu.setDisabled with arg False\n"
+                                           "called Action.setDisabled with arg False\n")
 
     def test_create_stylestoolbar(self, monkeypatch, capsys, expected_output):
         """unittest for MainGui.create_stylestoolbar
@@ -544,7 +544,7 @@ class TestMainGui:
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.statusbar = mockqtw.MockStatusBar()
-        assert capsys.readouterr().out == "called StatusBar.__init__ with args ()\n"
+        assert capsys.readouterr().out == "called StatusBar.__init__ with args () {}\n"
         testobj.show_statusmessage('text')
         assert capsys.readouterr().out == ("called StatusBar.showMessage with arg `text`\n")
 
@@ -563,7 +563,7 @@ class TestMainGui:
         monkeypatch.setattr(testee.qtw.QMainWindow, 'resize', mockqtw.MockMainWindow.resize)
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.set_window_dimensions('x', 'y')
-        assert capsys.readouterr().out == ("called MainWindow.resize with args ('x', 'y')\n")
+        assert capsys.readouterr().out == ("called MainGui.resize with args ('x', 'y')\n")
 
     def test_get_screensize(self, monkeypatch, capsys):
         """unittest for MainGui.get_screensize
@@ -572,8 +572,8 @@ class TestMainGui:
         monkeypatch.setattr(testee.qtw.QMainWindow, 'height', mockqtw.MockMainWindow.height)
         testobj = self.setup_testobj(monkeypatch, capsys)
         assert testobj.get_screensize() == ('width', 'height')
-        assert capsys.readouterr().out == ("called MainWindow.width with args ()\n"
-                                           "called MainWindow.height with args ()\n")
+        assert capsys.readouterr().out == ("called MainGui.width\n"
+                                           "called MainGui.height\n")
 
     def test_set_windowtitle(self, monkeypatch, capsys):
         """unittest for MainGui.set_windowtitle
@@ -582,14 +582,14 @@ class TestMainGui:
                             mockqtw.MockMainWindow.setWindowTitle)
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.set_windowtitle('title')
-        assert capsys.readouterr().out == ("called MainWindow.setWindowTitle with arg `title`\n")
+        assert capsys.readouterr().out == ("called MainGui.setWindowTitle with arg 'title'\n")
 
     def test_set_window_split(self, monkeypatch, capsys):
         """unittest for MainGui.set_window_split
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.splitter = mockqtw.MockSplitter()
-        assert capsys.readouterr().out == "called Splitter.__init__\n"
+        assert capsys.readouterr().out == "called Splitter.__init__ with args () {}\n"
         testobj.set_window_split('pos')
         assert capsys.readouterr().out == "called Splitter.setSizes with args ('pos',)\n"
 
@@ -598,7 +598,7 @@ class TestMainGui:
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.splitter = mockqtw.MockSplitter()
-        assert capsys.readouterr().out == "called Splitter.__init__\n"
+        assert capsys.readouterr().out == "called Splitter.__init__ with args () {}\n"
         assert testobj.get_splitterpos() == ('left this wide', 'right that wide')
 
     def test_init_app(self, monkeypatch, capsys):
@@ -615,10 +615,10 @@ class TestMainGui:
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.tree = mockqtw.MockTreeWidget()
-        assert capsys.readouterr().out == "called Tree.__init__\n"
+        assert capsys.readouterr().out == "called TreeWidget.__init__ with args () {}\n"
         testobj.set_focus_to_tree()
         assert not testobj.in_editor
-        assert capsys.readouterr().out == "called Tree.setFocus\n"
+        assert capsys.readouterr().out == "called TreeWidget.setFocus\n"
 
     def test_set_focus_to_editor(self, monkeypatch, capsys):
         """unittest for MainGui.set_focus_to_editor
@@ -649,7 +649,7 @@ class TestMainGui:
         testobj.set_focus_to_editor = mock_set
         with pytest.raises(SystemExit):
             testobj.go()
-        assert capsys.readouterr().out == ("called MainWindow.show\n"
+        assert capsys.readouterr().out == ("called MainGui.show\n"
                                            "called MainGui.set_focus_to_editor\n"
                                            "called Application.exec\n")
 
@@ -659,7 +659,7 @@ class TestMainGui:
         monkeypatch.setattr(testee.qtw.QMainWindow, 'close', mockqtw.MockMainWindow.close)
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.close()
-        assert capsys.readouterr().out == ("called MainWindow.close\n")
+        assert capsys.readouterr().out == ("called MainGui.close\n")
 
     def test_closeEvent(self, monkeypatch, capsys):
         """unittest for MainGui.closeEvent
@@ -687,7 +687,7 @@ class TestMainGui:
         assert capsys.readouterr().out == "called TrayIcon.__init__\n"
         testobj.hide_me()
         assert capsys.readouterr().out == ("called TrayIcon.show\n"
-                                           "called MainWindow.hide\n")
+                                           "called MainGui.hide\n")
 
     def test_revive(self, monkeypatch, capsys):
         """unittest for MainGui.revive
@@ -697,7 +697,7 @@ class TestMainGui:
         testobj.tray_icon = mockqtw.MockSysTrayIcon()
         assert capsys.readouterr().out == "called TrayIcon.__init__\n"
         testobj.revive()
-        assert capsys.readouterr().out == ("called MainWindow.show\n"
+        assert capsys.readouterr().out == ("called MainGui.show\n"
                                            "called TrayIcon.hide\n")
         testobj.revive(testee.qtw.QSystemTrayIcon.ActivationReason.Unknown)
         assert capsys.readouterr().out == (
@@ -752,7 +752,7 @@ class TestMainGui:
         testobj.master.activeitem._parent = None
         testobj.tree = mockqtw.MockTreeWidget()
         assert capsys.readouterr().out == ("called TreeItem.__init__ with args ()\n"
-                                           "called Tree.__init__\n")
+                                           "called TreeWidget.__init__ with args () {}\n")
         assert not testobj.set_next_item()
         assert capsys.readouterr().out == "called TreeItem.parent\n"
         assert not testobj.set_next_item(any_level=True)
@@ -804,7 +804,7 @@ class TestMainGui:
         parent.addChild(testobj.master.activeitem)
         parent._parent = None
         assert capsys.readouterr().out == ("called TreeItem.__init__ with args ()\n"
-                                           "called Tree.__init__\n"
+                                           "called TreeWidget.__init__ with args () {}\n"
                                            "called TreeItem.__init__ with args ()\n"
                                            "called TreeItem.addChild\n")
         assert not testobj.set_next_item()
@@ -858,7 +858,7 @@ class TestMainGui:
         next_p = mockqtw.MockTreeItem()
         ggp.addChild(next_p)
         assert capsys.readouterr().out == ("called TreeItem.__init__ with args ()\n"
-                                           "called Tree.__init__\n"
+                                           "called TreeWidget.__init__ with args () {}\n"
                                            "called TreeItem.__init__ with args ()\n"
                                            "called TreeItem.addChild\n"
                                            "called TreeItem.__init__ with args ()\n"
@@ -896,7 +896,7 @@ class TestMainGui:
         testobj.master.activeitem._parent = None
         testobj.tree = mockqtw.MockTreeWidget()
         assert capsys.readouterr().out == ("called TreeItem.__init__ with args ()\n"
-                                           "called Tree.__init__\n")
+                                           "called TreeWidget.__init__ with args () {}\n")
         assert not testobj.set_prev_item()
         assert capsys.readouterr().out == "called TreeItem.parent\n"
         assert not testobj.set_prev_item(any_level=True)
@@ -914,7 +914,7 @@ class TestMainGui:
         parent = mockqtw.MockTreeItem()
         parent.addChild(testobj.master.activeitem)
         assert capsys.readouterr().out == ("called TreeItem.__init__ with args ()\n"
-                                           "called Tree.__init__\n"
+                                           "called TreeWidget.__init__ with args () {}\n"
                                            "called TreeItem.__init__ with args ()\n"
                                            "called TreeItem.addChild\n")
         assert not testobj.set_prev_item()
@@ -940,7 +940,7 @@ class TestMainGui:
         parent.addChild(prev_one)
         parent.addChild(testobj.master.activeitem)
         assert capsys.readouterr().out == ("called TreeItem.__init__ with args ()\n"
-                                           "called Tree.__init__\n"
+                                           "called TreeWidget.__init__ with args () {}\n"
                                            "called TreeItem.__init__ with args ()\n"
                                            "called TreeItem.__init__ with args ()\n"
                                            "called TreeItem.addChild\n"
@@ -975,7 +975,7 @@ class TestMainGui:
         parent.addChild(prev_parent)
         parent.addChild(testobj.master.activeitem)
         assert capsys.readouterr().out == ("called TreeItem.__init__ with args ()\n"
-                                           "called Tree.__init__\n"
+                                           "called TreeWidget.__init__ with args () {}\n"
                                            "called TreeItem.__init__ with args ()\n"
                                            "called TreeItem.__init__ with args ()\n"
                                            "called TreeItem.__init__ with args ()\n"
@@ -1017,7 +1017,7 @@ class TestMainGui:
         parent.addChild(prev_parent)
         parent.addChild(testobj.master.activeitem)
         assert capsys.readouterr().out == ("called TreeItem.__init__ with args ()\n"
-                                           "called Tree.__init__\n"
+                                           "called TreeWidget.__init__ with args () {}\n"
                                            "called TreeItem.__init__ with args ()\n"
                                            "called TreeItem.__init__ with args ()\n"
                                            "called TreeItem.__init__ with args ()\n"
@@ -1133,7 +1133,7 @@ class TestMainGui:
         # assert capsys.readouterr().out == "called TreeItem.__init__ with args ()\n"
         assert testobj.rebuild_root() == testobj.root
         assert capsys.readouterr().out == (
-                "called Tree.__init__\n"
+                "called TreeWidget.__init__ with args () {}\n"
                 "called Tree.takeTopLevelItem with arg `0`\n"
                 "called TreeItem.__init__ with args ()\n"
                 f"called Tree.setitemkey with args ({testobj.root}, '-1')\n"
@@ -1520,7 +1520,7 @@ class TestMainGui:
         testobj.root.addChild(item)
         item2 = mockqtw.MockTreeItem('level2')
         item.addChild(item2)
-        assert capsys.readouterr().out == ("called Tree.__init__\n"
+        assert capsys.readouterr().out == ("called TreeWidget.__init__ with args () {}\n"
                                            "called TreeItem.__init__ with args ('root',)\n"
                                            "called TreeItem.__init__ with args ('level1',)\n"
                                            "called TreeItem.addChild\n"
@@ -1650,17 +1650,17 @@ class TestTreePanel:
         parent = MockMainGui()
         testee.TreePanel(parent)
         assert capsys.readouterr().out == (
-                "called Tree.__init__\n"
+                "called TreePanel.__init__ with args () {}\n"
                 "called Tree.setColumnCount with arg `2`\n"
                 "called Tree.hideColumn\n"
                 "called Tree.headerItem\n"
                 "called TreeItem.__init__ with args ()\n"
                 "called TreeItem.setHidden with arg `True`\n"
                 "called Tree.setAcceptDrops with arg True\n"
-                "called Tree.setDragEnabled with arg True\n"
-                "called Tree.setSelectionMode\n"
-                "called Tree.setDragDropMode with arg DragDropMode.InternalMove\n"
-                "called Tree.setDropIndicatorShown with arg True\n"
+                "called TreePanel.setDragEnabled with arg True\n"
+                "called TreePanel.setSelectionMode\n"
+                "called TreePanel.setDragDropMode with arg DragDropMode.InternalMove\n"
+                "called TreePanel.setDropIndicatorShown with arg True\n"
                 "called Tree.setUniformRowHeights with arg `True`\n")
 
     def test_selectionChanged(self, monkeypatch, capsys):
@@ -1725,7 +1725,7 @@ class TestTreePanel:
         testobj.dropEvent(event)
         assert capsys.readouterr().out == ("called Tree.selectedItems\n"
                                            "called Tree.itemAt with arg ((1, 2))\n"
-                                           f"called Tree.dropEvent with arg {event}\n"
+                                           f"called TreePanel.dropEvent with arg {event}\n"
                                            "called Tree.topLevelItemCount\n"
                                            "called Editor.set_project_dirty with arg True\n"
                                            "called Tree.setCurrentItem with arg `xxx`\n"
@@ -1735,7 +1735,7 @@ class TestTreePanel:
         testobj.dropEvent(event)
         assert capsys.readouterr().out == ("called Tree.selectedItems\n"
                                            "called Tree.itemAt with arg ((1, 2))\n"
-                                           f"called Tree.dropEvent with arg {event}\n"
+                                           f"called TreePanel.dropEvent with arg {event}\n"
                                            "called Tree.topLevelItemCount\n"
                                            "called Tree.topLevelItem with arg 0\n"
                                            "called Tree.topLevelItem with arg 1\n"
@@ -1762,11 +1762,11 @@ class TestTreePanel:
         testobj.mousePressEvent(event)
         assert capsys.readouterr().out == ("called Tree.itemAt with args ((1, 2),)\n"
                                            "called Tree.getitemparentpos with arg `item at (1, 2)`\n"
-                                           f"called Tree.mousePressEvent with arg {event}\n")
+                                           f"called TreePanel.mousePressEvent with arg {event}\n")
         testobj.itemAt = mock_itemat
         testobj.mousePressEvent(event)
         assert capsys.readouterr().out == ("called Tree.itemAt with args (1, 2)\n"
-                                           f"called Tree.mousePressEvent with arg {event}\n")
+                                           f"called TreePanel.mousePressEvent with arg {event}\n")
 
     def test_mouseReleaseEvent(self, monkeypatch, capsys):
         """unittest for TreePanel.mouseReleaseEvent
@@ -1784,7 +1784,7 @@ class TestTreePanel:
         testobj.create_popupmenu = mock_create
         event = mockqtw.MockEvent()
         testobj.mouseReleaseEvent(event)
-        assert capsys.readouterr().out == (f"called Tree.mouseReleaseEvent with arg {event}\n")
+        assert capsys.readouterr().out == (f"called TreePanel.mouseReleaseEvent with arg {event}\n")
 
         event.button = lambda *x: testee.core.Qt.MouseButton.RightButton
         testobj.mouseReleaseEvent(event)
@@ -1796,7 +1796,7 @@ class TestTreePanel:
         testobj.mouseReleaseEvent(event)
         assert capsys.readouterr().out == (
                 "called Tree.itemAt with args (1, 2)\n"
-                f"called Tree.mouseReleaseEvent with arg {event}\n")
+                f"called TreePanel.mouseReleaseEvent with arg {event}\n")
 
     def test_keyReleaseEvent(self, monkeypatch, capsys):
         """unittest for TreePanel.keyReleaseEvent
@@ -1811,7 +1811,7 @@ class TestTreePanel:
         testobj.create_popupmenu = mock_create
         event = mockqtw.MockEvent()
         testobj.keyReleaseEvent(event)
-        assert capsys.readouterr().out == f"called Tree.keyReleaseEvent with arg {event}\n"
+        assert capsys.readouterr().out == f"called TreePanel.keyReleaseEvent with arg {event}\n"
 
         event.key = lambda *x: testee.core.Qt.Key.Key_Menu
         testobj.keyReleaseEvent(event)
@@ -1890,38 +1890,38 @@ class TestTreePanel:
                                            "called Menu.actions\n"
                                            "called Menu.addAction\n"
                                            "called Action.text\n"
-                                           "called Action.setEnabled with arg `False`\n"
+                                           "called Action.setEnabled with arg False\n"
                                            "called Menu.addAction\n"
                                            "called Action.text\n"
-                                           "called Action.setEnabled with arg `False`\n"
+                                           "called Action.setEnabled with arg False\n"
                                            "called Menu.addAction\n"
                                            "called Action.text\n"
-                                           "called Action.setEnabled with arg `False`\n"
+                                           "called Action.setEnabled with arg False\n"
                                            "called Menu.addAction\n"
                                            "called Action.text\n"
-                                           "called Action.setEnabled with arg `False`\n"
+                                           "called Action.setEnabled with arg False\n"
                                            "called Menu.addAction\n"
                                            "called Action.text\n"
                                            "called Menu.addSeparator\n"
                                            "called Action.__init__ with args ('-----', None)\n"
                                            "called Menu.actions\n"
                                            "called Menu.addAction\n"
-                                           "called Action.setEnabled with arg `False`\n"
+                                           "called Action.setEnabled with arg False\n"
                                            "called Tree.visualItemRect with arg root\n"
                                            "called Tree.mapToGlobal with arg center\n"
                                            "called Menu.exec with args ('mapped-to-global',) {}\n"
                                            "called Menu.actions\n"
                                            "called Action.text\n"
-                                           "called Action.setEnabled with arg `True`\n"
+                                           "called Action.setEnabled with arg True\n"
                                            "called Action.text\n"
-                                           "called Action.setEnabled with arg `True`\n"
+                                           "called Action.setEnabled with arg True\n"
                                            "called Action.text\n"
-                                           "called Action.setEnabled with arg `True`\n"
+                                           "called Action.setEnabled with arg True\n"
                                            "called Action.text\n"
-                                           "called Action.setEnabled with arg `True`\n"
+                                           "called Action.setEnabled with arg True\n"
                                            "called Action.text\n"
                                            "called Menu.actions\n"
-                                           "called Action.setEnabled with arg `True`\n")
+                                           "called Action.setEnabled with arg True\n")
 
     def test_add_to_parent(self, monkeypatch, capsys):
         """unittest for TreePanel.add_to_parent
@@ -2391,7 +2391,7 @@ class TestEditorPanel:
                 "called TextDocument.__init__ with args ()\n"
                 "called Image.save with arg 'xxx/00002.png'\n"
                 "called Url.__init__ with args ('xxx/00002.png',)\n"
-                "called TextDocument.addResource with args (2, MockUrl, SimpleNamespace)\n"
+                "called TextDocument.addResource with args (2, Url, SimpleNamespace)\n"
                 "called Cursor.insertImage with arg xxx/00002.png\n")
         source = types.SimpleNamespace(hasImage=lambda *x: False,
                                        text=lambda: 'image filename\n')
@@ -2406,7 +2406,7 @@ class TestEditorPanel:
                 "called TextDocument.__init__ with args ()\n"
                 "called image.save with arg xxx/00003.png\n"
                 "called Url.__init__ with args ('xxx/00003.png',)\n"
-                "called TextDocument.addResource with args (2, MockUrl, MockImage)\n"
+                "called TextDocument.addResource with args (2, Url, Image)\n"
                 "called Cursor.insertImage with arg xxx/00003.png\n")
         testobj.islocalimage = mock_islocal2
         source = types.SimpleNamespace(hasImage=lambda *x: False)
@@ -2482,7 +2482,7 @@ class TestEditorPanel:
         testobj.parent.tree.currentItem = lambda: item
         testobj.toHtml = mock_to_html
         testobj.toPlainText = mock_to_text
-        assert capsys.readouterr().out == ("called Tree.__init__\n"
+        assert capsys.readouterr().out == ("called TreeWidget.__init__ with args () {}\n"
                                            "called TreeItem.__init__ with args ()\n")
         assert testobj.get_contents() == 'img src="yyy"'
         assert capsys.readouterr().out == (
@@ -2536,9 +2536,9 @@ class TestEditorPanel:
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.mergeCurrentCharFormat = mock_merge
         testobj.parent.styleactiondict = {'&Bold': mockqtw.MockCheckBox()}
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n")
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n")
         testobj.text_bold()
-        assert capsys.readouterr().out == ("called Editor.hasFocus\n")
+        assert capsys.readouterr().out == ("called EditorPanel.hasFocus\n")
         testobj.hasFocus = mock_has_focus
         testobj.text_bold()
         assert capsys.readouterr().out == (
@@ -2570,9 +2570,9 @@ class TestEditorPanel:
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.mergeCurrentCharFormat = mock_merge
         testobj.parent.styleactiondict = {'&Italic': mockqtw.MockCheckBox()}
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n")
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n")
         testobj.text_italic()
-        assert capsys.readouterr().out == ("called Editor.hasFocus\n")
+        assert capsys.readouterr().out == ("called EditorPanel.hasFocus\n")
         testobj.hasFocus = mock_has_focus
         testobj.text_italic()
         assert capsys.readouterr().out == ("called Editor.hasFocus\n"
@@ -2602,9 +2602,9 @@ class TestEditorPanel:
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.mergeCurrentCharFormat = mock_merge
         testobj.parent.styleactiondict = {'&Underline': mockqtw.MockCheckBox()}
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n")
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n")
         testobj.text_underline()
-        assert capsys.readouterr().out == ("called Editor.hasFocus\n")
+        assert capsys.readouterr().out == ("called EditorPanel.hasFocus\n")
         testobj.hasFocus = mock_has_focus
         testobj.text_underline()
         assert capsys.readouterr().out == ("called Editor.hasFocus\n"
@@ -2634,9 +2634,9 @@ class TestEditorPanel:
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.mergeCurrentCharFormat = mock_merge
         testobj.parent.styleactiondict = {'Strike&through': mockqtw.MockCheckBox()}
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n")
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n")
         testobj.text_strikethrough()
-        assert capsys.readouterr().out == ("called Editor.hasFocus\n")
+        assert capsys.readouterr().out == ("called EditorPanel.hasFocus\n")
         testobj.hasFocus = mock_has_focus
         testobj.text_strikethrough()
         assert capsys.readouterr().out == ("called Editor.hasFocus\n"
@@ -2666,9 +2666,9 @@ class TestEditorPanel:
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.mergeCurrentCharFormat = mock_merge
         testobj.parent.styleactiondict = {'&Monospace': mockqtw.MockCheckBox()}
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n")
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n")
         testobj.text_monospace()
-        assert capsys.readouterr().out == ("called Editor.hasFocus\n")
+        assert capsys.readouterr().out == ("called EditorPanel.hasFocus\n")
         testobj.hasFocus = mock_has_focus
         testobj.text_monospace()
         assert capsys.readouterr().out == ("called Editor.hasFocus\n"
@@ -2703,16 +2703,16 @@ class TestEditorPanel:
         testobj.parent.styleactiondict['C&enter'].setChecked(True)
         testobj.parent.styleactiondict['Align &Right'].setChecked(True)
         testobj.parent.styleactiondict['&Justify'].setChecked(True)
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
                                            "called CheckBox.setChecked with arg True\n"
                                            "called CheckBox.setChecked with arg True\n"
                                            "called CheckBox.setChecked with arg True\n"
                                            "called CheckBox.setChecked with arg True\n")
         testobj.align_left()
-        assert capsys.readouterr().out == ("called Editor.hasFocus\n")
+        assert capsys.readouterr().out == ("called EditorPanel.hasFocus\n")
         testobj.hasFocus = mock_has_focus
         testobj.align_left()
         assert capsys.readouterr().out == ("called Editor.hasFocus\n"
@@ -2739,16 +2739,16 @@ class TestEditorPanel:
         testobj.parent.styleactiondict['C&enter'].setChecked(True)
         testobj.parent.styleactiondict['Align &Right'].setChecked(True)
         testobj.parent.styleactiondict['&Justify'].setChecked(True)
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
                                            "called CheckBox.setChecked with arg True\n"
                                            "called CheckBox.setChecked with arg True\n"
                                            "called CheckBox.setChecked with arg True\n"
                                            "called CheckBox.setChecked with arg True\n")
         testobj.align_center()
-        assert capsys.readouterr().out == ("called Editor.hasFocus\n")
+        assert capsys.readouterr().out == ("called EditorPanel.hasFocus\n")
         testobj.hasFocus = mock_has_focus
         testobj.align_center()
         assert capsys.readouterr().out == ("called Editor.hasFocus\n"
@@ -2775,16 +2775,16 @@ class TestEditorPanel:
         testobj.parent.styleactiondict['C&enter'].setChecked(True)
         testobj.parent.styleactiondict['Align &Right'].setChecked(True)
         testobj.parent.styleactiondict['&Justify'].setChecked(True)
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
                                            "called CheckBox.setChecked with arg True\n"
                                            "called CheckBox.setChecked with arg True\n"
                                            "called CheckBox.setChecked with arg True\n"
                                            "called CheckBox.setChecked with arg True\n")
         testobj.align_right()
-        assert capsys.readouterr().out == ("called Editor.hasFocus\n")
+        assert capsys.readouterr().out == ("called EditorPanel.hasFocus\n")
         testobj.hasFocus = mock_has_focus
         testobj.align_right()
         assert capsys.readouterr().out == ("called Editor.hasFocus\n"
@@ -2811,16 +2811,16 @@ class TestEditorPanel:
         testobj.parent.styleactiondict['C&enter'].setChecked(True)
         testobj.parent.styleactiondict['Align &Right'].setChecked(True)
         testobj.parent.styleactiondict['&Justify'].setChecked(True)
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
                                            "called CheckBox.setChecked with arg True\n"
                                            "called CheckBox.setChecked with arg True\n"
                                            "called CheckBox.setChecked with arg True\n"
                                            "called CheckBox.setChecked with arg True\n")
         testobj.text_justify()
-        assert capsys.readouterr().out == ("called Editor.hasFocus\n")
+        assert capsys.readouterr().out == ("called EditorPanel.hasFocus\n")
         testobj.hasFocus = mock_has_focus
         testobj.text_justify()
         assert capsys.readouterr().out == ("called Editor.hasFocus\n"
@@ -2856,7 +2856,7 @@ class TestEditorPanel:
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.paragraph_increment = 5
         testobj.indent_more()
-        assert capsys.readouterr().out == ("called Editor.hasFocus\n")
+        assert capsys.readouterr().out == ("called EditorPanel.hasFocus\n")
         testobj.hasFocus = mock_has_focus
         testobj.indent_more()
         assert capsys.readouterr().out == ("called Editor.hasFocus\n"
@@ -2900,7 +2900,7 @@ class TestEditorPanel:
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.paragraph_increment = 5
         testobj.indent_less()
-        assert capsys.readouterr().out == ("called Editor.hasFocus\n")
+        assert capsys.readouterr().out == ("called EditorPanel.hasFocus\n")
         testobj.hasFocus = mock_has_focus
         testobj.indent_less()
         assert capsys.readouterr().out == ("called Editor.hasFocus\n"
@@ -2985,7 +2985,7 @@ class TestEditorPanel:
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.mergeCurrentCharFormat = mock_merge
         testobj.text_font()
-        assert capsys.readouterr().out == ("called Editor.hasFocus\n")
+        assert capsys.readouterr().out == ("called EditorPanel.hasFocus\n")
         testobj.hasFocus = mock_has_focus
         testobj.text_font()
         assert capsys.readouterr().out == ("called Editor.hasFocus\n"
@@ -3019,7 +3019,7 @@ class TestEditorPanel:
         assert capsys.readouterr().out == ("called TextCharFormat.__init__ with args ()\n"
                                            "called TextCharFormat.setFontFamily with arg family\n"
                                            "called EditorPanel.mergeCurrentCharformat\n"
-                                           "called Editor.setFocus\n")
+                                           "called EditorPanel.setFocus\n")
 
     def test_enlarge_text(self, monkeypatch, capsys):
         """unittest for EditorPanel.enlarge_text
@@ -3074,21 +3074,21 @@ class TestEditorPanel:
                                            "called TextCharFormat.__init__ with args ()\n"
                                            "called TextCharFormat.setFontPointSize with arg 12.0\n"
                                            "called EditorPanel.mergeCurrentCharformat\n"
-                                           "called Editor.setFocus\n")
+                                           "called EditorPanel.setFocus\n")
         testobj.set_text_size(shrink=True)
         assert capsys.readouterr().out == ("called TextCharFormat.__init__ with args ()\n"
                                            "called TextCharFormat.fontPointSize\n"
                                            "called TextCharFormat.__init__ with args ()\n"
                                            "called TextCharFormat.setFontPointSize with arg 8.0\n"
                                            "called EditorPanel.mergeCurrentCharformat\n"
-                                           "called Editor.setFocus\n")
+                                           "called EditorPanel.setFocus\n")
         testobj.set_text_size(enlarge=True, shrink=True)
         assert capsys.readouterr().out == ("called TextCharFormat.__init__ with args ()\n"
                                            "called TextCharFormat.fontPointSize\n"
                                            "called TextCharFormat.__init__ with args ()\n"
                                            "called TextCharFormat.setFontPointSize with arg 12.0\n"
                                            "called EditorPanel.mergeCurrentCharformat\n"
-                                           "called Editor.setFocus\n")
+                                           "called EditorPanel.setFocus\n")
         monkeypatch.setattr(mockqtw.MockTextCharFormat, 'fontPointSize', mock_pointsize)
         monkeypatch.setattr(testee.gui, 'QFontDatabase', MockFontDatabase)
         testobj.set_text_size(shrink=True)
@@ -3140,7 +3140,7 @@ class TestEditorPanel:
         assert capsys.readouterr().out == ('called Action.__init__ with args ()\n')
         testobj.select_text_color()
         assert capsys.readouterr().out == (
-                'called Editor.hasFocus\n'
+                'called EditorPanel.hasFocus\n'
                 f'called show_message with args ({testobj}, "Can\'t do this outside text field")\n')
         testobj.hasFocus = mock_has_focus
         testobj.select_text_color()
@@ -3181,7 +3181,7 @@ class TestEditorPanel:
         testobj.parent.setcoloraction_color = color0
         testobj.set_text_color()
         assert capsys.readouterr().out == (
-                'called Editor.hasFocus\n'
+                'called EditorPanel.hasFocus\n'
                 f'called show_message with args ({testobj}, "Can\'t do this outside text field")\n')
         testobj.hasFocus = mock_has_focus
         testobj.set_text_color()
@@ -3233,7 +3233,7 @@ class TestEditorPanel:
         assert capsys.readouterr().out == ('called Action.__init__ with args ()\n')
         testobj.select_background_color()
         assert capsys.readouterr().out == (
-                'called Editor.hasFocus\n'
+                'called EditorPanel.hasFocus\n'
                 f'called show_message with args ({testobj}, "Can\'t do this outside text field")\n')
         testobj.hasFocus = mock_has_focus
         testobj.select_background_color()
@@ -3274,7 +3274,7 @@ class TestEditorPanel:
         testobj.parent.setbackgroundcoloraction_color = color0
         testobj.set_background_color()
         assert capsys.readouterr().out == (
-                'called Editor.hasFocus\n'
+                'called EditorPanel.hasFocus\n'
                 f'called show_message with args ({testobj}, "Can\'t do this outside text field")\n')
         testobj.hasFocus = mock_has_focus
         testobj.set_background_color()
@@ -3352,11 +3352,11 @@ class TestEditorPanel:
         font = mockqtw.MockFont()
         assert capsys.readouterr().out == ("called ComboBox.__init__\n"
                                            "called ComboBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
                                            "called Font.__init__\n")
         testobj.font_changed(font)
         assert capsys.readouterr().out == ("called Font.bold\n"
@@ -3418,10 +3418,10 @@ class TestEditorPanel:
                                           'C&enter': mockqtw.MockCheckBox(),
                                           'Align &Right': mockqtw.MockCheckBox(),
                                           '&Justify': mockqtw.MockCheckBox()}
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n")
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n")
         align = 0
         testobj.alignment_changed(align)
         assert not testobj.parent.styleactiondict["Align &Left"].isChecked()
@@ -3543,11 +3543,11 @@ class TestEditorPanel:
         testobj.focusInEvent()
         assert testobj.parent.in_editor
         assert capsys.readouterr().out == ("called Editor.set_window_title\n"
-                                           "called Editor.focusInEvent with args ()\n")
+                                           "called EditorPanel.focusInEvent with args ()\n")
         testobj.focusInEvent('x', 'y')
         assert testobj.parent.in_editor
         assert capsys.readouterr().out == ("called Editor.set_window_title\n"
-                                           "called Editor.focusInEvent with args ('x', 'y')\n")
+                                           "called EditorPanel.focusInEvent with args ('x', 'y')\n")
 
     def test_focusOutEvent(self, monkeypatch, capsys):
         """unittest for EditorPanel.focusOutEvent
@@ -3561,11 +3561,11 @@ class TestEditorPanel:
         testobj.focusOutEvent()
         assert not testobj.parent.in_editor
         assert capsys.readouterr().out == ("called Editor.set_window_title\n"
-                                           "called Editor.focusOutEvent with args ()\n")
+                                           "called EditorPanel.focusOutEvent with args ()\n")
         testobj.focusOutEvent('x', 'y')
         assert not testobj.parent.in_editor
         assert capsys.readouterr().out == ("called Editor.set_window_title\n"
-                                           "called Editor.focusOutEvent with args ('x', 'y')\n")
+                                           "called EditorPanel.focusOutEvent with args ('x', 'y')\n")
 
     def test_search_from_start(self, monkeypatch, capsys):
         """unittest for EditorPanel.search_from_start
@@ -3588,7 +3588,7 @@ class TestEditorPanel:
                 "called Editor.moveCursor with args"
                 f" ({testee.gui.QTextCursor.MoveOperation.Start!r},)\n"
                 'called MainGui.set_searchflags\n'
-                "called Editor.find with args ('search', 'flags')\n")
+                "called EditorPanel.find with args ('search', 'flags')\n")
         testobj.find = mock_find
         assert testobj.search_from_start()
         assert capsys.readouterr().out == (
@@ -3704,19 +3704,19 @@ class TestUndoRedoStack:
                 "called UndoRedoStack.setUndoLimit with arg 1\n"
                 "called Action.setText with arg `Nothing to undo`\n"
                 "called Action.setText with arg `Nothing to redo`\n"
-                "called Action.setDisabled with arg `True`\n"
-                "called Action.setDisabled with arg `True`\n")
+                "called Action.setDisabled with arg True\n"
+                "called Action.setDisabled with arg True\n")
 
     def test_clean_changed(self, monkeypatch, capsys):
         """unittest for UndoRedoStack.clean_changed
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.clean_changed(False)
-        assert capsys.readouterr().out == "called Action.setDisabled with arg `False`\n"
+        assert capsys.readouterr().out == "called Action.setDisabled with arg False\n"
         testobj.clean_changed(True)
         assert capsys.readouterr().out == ("called Action.setText with arg `Nothing to undo`\n"
                                            "called Action.setText with arg `Nothing to redo`\n"
-                                           "called Action.setDisabled with arg `True`\n")
+                                           "called Action.setDisabled with arg True\n")
 
     def test_index_changed(self, monkeypatch, capsys):
         """unittest for UndoRedoStack.index_changed
@@ -3739,19 +3739,19 @@ class TestUndoRedoStack:
         testobj.index_changed(1)
         assert capsys.readouterr().out == ("called UndoRedoStack.undotext\n"
                                            "called Action.setText with arg `Nothing to undo`\n"
-                                           "called Action.setDisabled with arg `True`\n"
+                                           "called Action.setDisabled with arg True\n"
                                            "called UndoRedoStack.redotext\n"
                                            "called Action.setText with arg `Nothing to redo`\n"
-                                           "called Action.setDisabled with arg `True`\n")
+                                           "called Action.setDisabled with arg True\n")
         testobj.undoText = mock_undotext_2
         testobj.redoText = mock_redotext_2
         testobj.index_changed(1)
         assert capsys.readouterr().out == ("called UndoRedoStack.undotext\n"
                                            "called Action.setText with arg `&Undo xxx`\n"
-                                           "called Action.setEnabled with arg `True`\n"
+                                           "called Action.setEnabled with arg True\n"
                                            "called UndoRedoStack.redotext\n"
                                            "called Action.setText with arg `&Redo yyy`\n"
-                                           "called Action.setEnabled with arg `True`\n")
+                                           "called Action.setEnabled with arg True\n")
 
 
 class TestAddCommand:
@@ -3872,7 +3872,7 @@ class TestPasteCommand:
         testobj.win.master = MockMainWindow()
         testobj.win.tree = MockTree()
         assert capsys.readouterr().out == ('called PasteCommand.__init__ with args ()\n'
-                                           'called StatusBar.__init__ with args ()\n'
+                                           'called StatusBar.__init__ with args () {}\n'
                                            'called TreePanel.__init__ with args ()\n')
         return testobj
 
@@ -3993,7 +3993,7 @@ class TestCopyCommand:
         testobj.win.statusbar = mockqtw.MockStatusBar()
         testobj.win.tree = MockTree()
         assert capsys.readouterr().out == ('called CopyCommand.__init__ with args ()\n'
-                                           'called StatusBar.__init__ with args ()\n'
+                                           'called StatusBar.__init__ with args () {}\n'
                                            'called TreePanel.__init__ with args ()\n')
         return testobj
 
@@ -4142,11 +4142,11 @@ class TestCheckDialog:
         assert testobj.parent == parent
         assert isinstance(testobj.vbox, testee.qtw.QVBoxLayout)
         assert capsys.readouterr().out == (
-                f"called Dialog.__init__ with args {testobj.parent} () {{}}\n"
-                "called Dialog.setWindowTitle with args ('title',)\n"
-                "called Dialog.setWindowIcon with args ('Icon',)\n"
+                f"called CheckDialog.__init__ with args {testobj.parent} () {{}}\n"
+                "called CheckDialog.setWindowTitle with arg 'title'\n"
+                "called CheckDialog.setWindowIcon with arg Icon\n"
                 "called VBox.__init__\n"
-                "called Dialog.setLayout with arg MockVBoxLayout\n")
+                "called CheckDialog.setLayout with arg VBox\n")
 
     def test_add_label(self, monkeypatch, capsys):
         """unittest for CheckDialog.add_label
@@ -4160,8 +4160,8 @@ class TestCheckDialog:
         assert capsys.readouterr().out == (
             'called HBox.__init__\n'
             f"called Label.__init__ with args ('xxx', {testobj})\n"
-            "called HBox.addWidget with arg MockLabel\n"
-            "called VBox.addLayout with arg MockHBoxLayout\n")
+            "called HBox.addWidget with args Label () {}\n"
+            "called VBox.addLayout with args HBox ()\n")
 
     def test_add_checkbox(self, monkeypatch, capsys):
         """unittest for CheckDialog.add_checkbox
@@ -4175,9 +4175,9 @@ class TestCheckDialog:
         assert isinstance(result, testee.qtw.QCheckBox)
         assert capsys.readouterr().out == (
             'called HBox.__init__\n'
-            f"called CheckBox.__init__ with args ('xxx', {testobj})\n"
-            "called HBox.addWidget with arg MockCheckBox\n"
-            "called VBox.addLayout with arg MockHBoxLayout\n")
+            f"called CheckBox.__init__ with args ('xxx', {testobj}) {{}}\n"
+            "called HBox.addWidget with args CheckBox () {}\n"
+            "called VBox.addLayout with args HBox ()\n")
 
     def test_add_ok_buttonbox(self, monkeypatch, capsys):
         """unittest for CheckDialog.add_ok_buttonbox
@@ -4190,12 +4190,12 @@ class TestCheckDialog:
         testobj.add_ok_buttonbox()
         assert capsys.readouterr().out == (
             'called HBox.__init__\n'
-            'called HBox.addStretch\n'
+            'called HBox.addStretch with args (1,)\n'
             f"called PushButton.__init__ with args ('&Ok', {testobj}) {{}}\n"
             f"called Signal.connect with args ({testobj.klaar},)\n"
-            "called HBox.addWidget with arg MockPushButton\n"
-            'called HBox.addStretch\n'
-            "called VBox.addLayout with arg MockHBoxLayout\n")
+            "called HBox.addWidget with args PushButton () {}\n"
+            'called HBox.addStretch with args (1,)\n'
+            "called VBox.addLayout with args HBox ()\n")
 
     def test_get_checkbox_value(self, monkeypatch, capsys):
         """unittest for CheckDialog.get_checkbox_value
@@ -4203,7 +4203,7 @@ class TestCheckDialog:
         testobj = self.setup_testobj(monkeypatch, capsys)
         check = mockqtw.MockCheckBox()
         check.setChecked(True)
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n"
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n"
                                            "called CheckBox.setChecked with arg True\n")
         assert testobj.get_checkbox_value(check)
         assert capsys.readouterr().out == "called CheckBox.isChecked\n"
@@ -4262,13 +4262,13 @@ class TestOptionsDialog:
         assert isinstance(testobj.vbox, testee.qtw.QVBoxLayout)
         assert isinstance(testobj.gbox, testee.qtw.QGridLayout)
         assert capsys.readouterr().out == (
-            f'called Dialog.__init__ with args {mockparent} () {{}}\n'
-            "called Dialog.setWindowTitle with args ('title',)\n"
-            # "called Dialog.setWindowIcon with args ('icon',)\n"
+            f'called OptionsDialog.__init__ with args {mockparent} () {{}}\n'
+            "called OptionsDialog.setWindowTitle with arg 'title'\n"
+            # "called OptionsDialog.setWindowIcon with args ('icon',)\n"
             'called VBox.__init__\n'
             'called Grid.__init__\n'
-            "called VBox.addLayout with arg MockGridLayout\n"
-            'called Dialog.setLayout with arg MockVBoxLayout\n')
+            "called VBox.addLayout with args Grid ()\n"
+            'called OptionsDialog.setLayout with arg VBox\n')
 
     def test_add_checkbox_line_to_grid(self, monkeypatch, capsys):
         """unittest for OptionsDialog.add_checkbox_line_to_grid
@@ -4282,10 +4282,10 @@ class TestOptionsDialog:
         assert isinstance(result, testee.qtw.QCheckBox)
         assert capsys.readouterr().out == (
             f"called Label.__init__ with args ('label', {testobj})\n"
-            "called Grid.addWidget with arg MockLabel at (1, 0)\n"
-            f"called CheckBox.__init__ with args ('', {testobj})\n"
+            "called Grid.addWidget with args Label (1, 0) {}\n"
+            f"called CheckBox.__init__ with args ('', {testobj}) {{}}\n"
             'called CheckBox.setChecked with arg True\n'
-            "called Grid.addWidget with arg MockCheckBox at (1, 1)\n")
+            "called Grid.addWidget with args CheckBox (1, 1) {}\n")
 
     def test_add_buttonbox(self, monkeypatch, capsys):
         """unittest for OptionsDialog.add_buttonbox
@@ -4301,15 +4301,15 @@ class TestOptionsDialog:
         testobj.add_buttonbox('yes', 'nooo')
         assert capsys.readouterr().out == (
             'called HBox.__init__\n'
-            'called HBox.addStretch\n'
+            'called HBox.addStretch with args (1,)\n'
             f"called PushButton.__init__ with args ('yes', {testobj}) {{}}\n"
             f'called Signal.connect with args ({testobj.accept},)\n'
-            "called HBox.addWidget with arg MockPushButton\n"
+            "called HBox.addWidget with args PushButton () {}\n"
             f"called PushButton.__init__ with args ('nooo', {testobj}) {{}}\n"
             f'called Signal.connect with args ({testobj.reject},)\n'
-            "called HBox.addWidget with arg MockPushButton\n"
-            'called HBox.addStretch\n'
-            "called VBox.addLayout with arg MockHBoxLayout\n")
+            "called HBox.addWidget with args PushButton () {}\n"
+            'called HBox.addStretch with args (1,)\n'
+            "called VBox.addLayout with args HBox ()\n")
 
     def test_get_checkbox_value(self, monkeypatch, capsys):
         """unittest for OptionsDialog.get_checkbox_value
@@ -4317,7 +4317,7 @@ class TestOptionsDialog:
         testobj = self.setup_testobj(monkeypatch, capsys)
         check = mockqtw.MockCheckBox()
         check.setChecked(True)
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n"
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n"
                                            "called CheckBox.setChecked with arg True\n")
         assert capsys.readouterr().out == ""
         assert testobj.get_checkbox_value(check)
@@ -4383,11 +4383,11 @@ class TestSearchDialog:
         parent.master = MockMainWindow()
         testobj = testee.SearchDialog('master', parent)
         assert capsys.readouterr().out == (
-                f"called Dialog.__init__ with args {testobj.parent} () {{}}\n"
-                "called Dialog.setWindowTitle with args ('Title',)\n"
-                "called Dialog.setWindowIcon with args ('Icon',)\n"
+                f"called SearchDialog.__init__ with args {testobj.parent} () {{}}\n"
+                "called SearchDialog.setWindowTitle with arg 'Title'\n"
+                "called SearchDialog.setWindowIcon with arg Icon\n"
                 "called VBox.__init__\n"
-                "called Dialog.setLayout with arg MockVBoxLayout\n")
+                "called SearchDialog.setLayout with arg VBox\n")
 
     def test_add_label(self, monkeypatch, capsys):
         """unittest for SearchDialog.add_label
@@ -4400,8 +4400,8 @@ class TestSearchDialog:
         testobj.add_label('xxx')
         assert capsys.readouterr().out == ("called HBox.__init__\n"
                                            f"called Label.__init__ with args ('xxx', {testobj})\n"
-                                           "called HBox.addWidget with arg MockLabel\n"
-                                           "called VBox.addLayout with arg MockHBoxLayout\n")
+                                           "called HBox.addWidget with args Label () {}\n"
+                                           "called VBox.addLayout with args HBox ()\n")
 
     def test_add_textentry(self, monkeypatch, capsys):
         """unittest for SearchDialog.add_textentry
@@ -4415,8 +4415,8 @@ class TestSearchDialog:
         assert isinstance(result, testee.qtw.QLineEdit)
         assert capsys.readouterr().out == ("called HBox.__init__\n"
                                            f"called LineEdit.__init__ with args ({testobj},)\n"
-                                           "called HBox.addWidget with arg MockLineEdit\n"
-                                           "called VBox.addLayout with arg MockHBoxLayout\n")
+                                           "called HBox.addWidget with args LineEdit () {}\n"
+                                           "called VBox.addLayout with args HBox ()\n")
 
     def test_build_search_selector(self, monkeypatch, capsys):
         """unittest for SearchDialog.build_search_selector
@@ -4436,23 +4436,23 @@ class TestSearchDialog:
             assert isinstance(item, testee.qtw.QCheckBox)
         assert capsys.readouterr().out == (
                 "called HBox.__init__\n"
-                "called HBox.addStretch\n"
+                "called HBox.addStretch with args ()\n"
                 "called VBox.__init__\n"
-                "called VBox.addSpacing\n"
+                "called VBox.addSpacing with args (3,)\n"
                 f"called Label.__init__ with args ('In: ', {testobj})\n"
-                "called VBox.addWidget with arg MockLabel\n"
-                "called VBox.addStretch\n"
-                "called HBox.addLayout with arg MockVBoxLayout\n"
+                "called VBox.addWidget with args Label () {}\n"
+                "called VBox.addStretch with args ()\n"
+                "called HBox.addLayout with args VBox ()\n"
                 "called VBox.__init__\n"
-                f"called CheckBox.__init__ with args ('x', {testobj})\n"
+                f"called CheckBox.__init__ with args ('x', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback},)\n"
-                "called VBox.addWidget with arg MockCheckBox\n"
-                f"called CheckBox.__init__ with args ('y', {testobj})\n"
+                "called VBox.addWidget with args CheckBox () {}\n"
+                f"called CheckBox.__init__ with args ('y', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback},)\n"
-                "called VBox.addWidget with arg MockCheckBox\n"
-                "called HBox.addLayout with arg MockVBoxLayout\n"
-                "called HBox.addStretch\n"
-                "called VBox.addLayout with arg MockHBoxLayout\n")
+                "called VBox.addWidget with args CheckBox () {}\n"
+                "called HBox.addLayout with args VBox ()\n"
+                "called HBox.addStretch with args ()\n"
+                "called VBox.addLayout with args HBox ()\n")
 
     def test_build_options_selector(self, monkeypatch, capsys):
         """unittest for SearchDialog.build_options_selector
@@ -4470,13 +4470,13 @@ class TestSearchDialog:
         assert capsys.readouterr().out == (
                 "called HBox.__init__\n"
                 "called VBox.__init__\n"
-                f"called CheckBox.__init__ with args ('x', {testobj})\n"
-                "called VBox.addWidget with arg MockCheckBox\n"
-                f"called CheckBox.__init__ with args ('y', {testobj})\n"
-                "called VBox.addWidget with arg MockCheckBox\n"
-                "called HBox.addLayout with arg MockVBoxLayout\n"
-                "called HBox.addStretch\n"
-                "called VBox.addLayout with arg MockHBoxLayout\n")
+                f"called CheckBox.__init__ with args ('x', {testobj}) {{}}\n"
+                "called VBox.addWidget with args CheckBox () {}\n"
+                f"called CheckBox.__init__ with args ('y', {testobj}) {{}}\n"
+                "called VBox.addWidget with args CheckBox () {}\n"
+                "called HBox.addLayout with args VBox ()\n"
+                "called HBox.addStretch with args ()\n"
+                "called VBox.addLayout with args HBox ()\n")
 
     def test_add_vertical_space(self, monkeypatch, capsys):
         """unittest for SearchDialog.add_vertical_space
@@ -4485,7 +4485,7 @@ class TestSearchDialog:
         testobj.vbox = mockqtw.MockVBoxLayout()
         assert capsys.readouterr().out == "called VBox.__init__\n"
         testobj.add_vertical_space(10)
-        assert capsys.readouterr().out == "called VBox.addSpacing\n"
+        assert capsys.readouterr().out == "called VBox.addSpacing with args (10,)\n"
 
     def test_add_checkbox(self, monkeypatch, capsys):
         """unittest for SearchDialog.add_checkbox
@@ -4497,8 +4497,8 @@ class TestSearchDialog:
         result = testobj.add_checkbox('xxx')
         assert isinstance(result, testee.qtw.QCheckBox)
         assert capsys.readouterr().out == (
-                f"called CheckBox.__init__ with args ('xxx', {testobj})\n"
-                "called VBox.addWidget with arg MockCheckBox\n")
+                f"called CheckBox.__init__ with args ('xxx', {testobj}) {{}}\n"
+                "called VBox.addWidget with args CheckBox () {}\n")
 
     def test_add_buttons(self, monkeypatch, capsys):
         """unittest for SearchDialog.add_buttons
@@ -4511,22 +4511,22 @@ class TestSearchDialog:
         testobj.add_buttons()
         assert capsys.readouterr().out == (
                 "called HBox.__init__\n"
-                "called HBox.addStretch\n"
+                "called HBox.addStretch with args (1,)\n"
                 f"called PushButton.__init__ with args ('&Ok', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({testobj.accept},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
+                "called HBox.addWidget with args PushButton () {}\n"
                 f"called PushButton.__init__ with args ('&Cancel', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({testobj.reject},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
-                "called HBox.addStretch\n"
-                "called VBox.addLayout with arg MockHBoxLayout\n")
+                "called HBox.addWidget with args PushButton () {}\n"
+                "called HBox.addStretch with args (1,)\n"
+                "called VBox.addLayout with args HBox ()\n")
 
     def test_set_checkbox_value(self, monkeypatch, capsys):
         """unittest for SearchDialog.set_checkbox_value
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         cb = mockqtw.MockCheckBox()
-        assert capsys.readouterr().out == "called CheckBox.__init__\n"
+        assert capsys.readouterr().out == "called CheckBox.__init__ with args () {}\n"
         testobj.set_checkbox_value(cb, True)
         assert capsys.readouterr().out == "called CheckBox.setChecked with arg True\n"
 
@@ -4558,7 +4558,7 @@ class TestSearchDialog:
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         widget = mockqtw.MockWidget()
-        assert capsys.readouterr().out == "called Widget.__init__\n"
+        assert capsys.readouterr().out == "called Widget.__init__ with args () {}\n"
         testobj.set_focus_to(widget)
         assert capsys.readouterr().out == "called Widget.setFocus\n"
 
@@ -4579,10 +4579,10 @@ class TestSearchDialog:
                                              c_titl=mockqtw.MockCheckBox(),
                                              c_text=mockqtw.MockCheckBox(),
                                              c_lijst=mockqtw.MockCheckBox())
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n")
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n")
         testobj.sender = mock_sender
         testobj.set_modechecks()
         assert capsys.readouterr().out == ("called SearchDialog.sender\n"
@@ -4636,7 +4636,7 @@ class TestSearchDialog:
         testobj = self.setup_testobj(monkeypatch, capsys)
         cb = mockqtw.MockCheckBox()
         cb.setChecked(True)
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n"
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n"
                                            "called CheckBox.setChecked with arg True\n")
         assert testobj.get_checkbox_value(cb)
         assert capsys.readouterr().out == "called CheckBox.isChecked\n"
@@ -4695,7 +4695,7 @@ class TestSearchDialog:
         testobj.master.set_search_parameters = mock_set_2
         testobj.accept()
         assert capsys.readouterr().out == ("called MainWindow.set_search_parameters\n"
-                                           "called Dialog.accept\n")
+                                           "called SearchDialog.accept\n")
 
 
 class TestResultsDialog:
@@ -4739,11 +4739,11 @@ class TestResultsDialog:
         parent.nt_icon = 'Icon'
         testobj = testee.ResultsDialog(master, parent)
         assert capsys.readouterr().out == (
-                f"called Dialog.__init__ with args {testobj.parent} () {{}}\n"
-                "called Dialog.setWindowTitle with args ('Search Results',)\n"
-                "called Dialog.setWindowIcon with args ('Icon',)\n"
+                f"called ResultsDialog.__init__ with args {testobj.parent} () {{}}\n"
+                "called ResultsDialog.setWindowTitle with arg 'Search Results'\n"
+                "called ResultsDialog.setWindowIcon with arg Icon\n"
                 "called VBox.__init__\n"
-                "called Dialog.setLayout with arg MockVBoxLayout\n")
+                "called ResultsDialog.setLayout with arg VBox\n")
 
     def test_set_toptext(self, monkeypatch, capsys):
         """unittest for ResultsDialog.set_toptext
@@ -4756,8 +4756,8 @@ class TestResultsDialog:
         testobj.set_toptext('xxx')
         assert capsys.readouterr().out == ("called HBox.__init__\n"
                                            f"called Label.__init__ with args ('xxx', {testobj})\n"
-                                           "called HBox.addWidget with arg MockLabel\n"
-                                           "called VBox.addLayout with arg MockHBoxLayout\n")
+                                           "called HBox.addWidget with args Label () {}\n"
+                                           "called VBox.addLayout with args HBox ()\n")
 
     def test_add_results_list(self, monkeypatch, capsys):
         """unittest for ResultsDialog.add_results_list
@@ -4772,12 +4772,12 @@ class TestResultsDialog:
         result = testobj.add_results_list(['xx', 'yy'], callback)
         assert isinstance(result, testee.qtw.QTreeWidget)
         assert capsys.readouterr().out == ("called HBox.__init__\n"
-                                           "called Tree.__init__\n"
+                                           "called TreeWidget.__init__ with args () {}\n"
                                            "called Tree.setColumnCount with arg `2`\n"
                                            "called Tree.setHeaderLabels with arg `['xx', 'yy']`\n"
                                            f"called Signal.connect with args ({callback},)\n"
-                                           "called HBox.addWidget with arg MockTreeWidget\n"
-                                           "called VBox.addLayout with arg MockHBoxLayout\n")
+                                           "called HBox.addWidget with args TreeWidget () {}\n"
+                                           "called VBox.addLayout with args HBox ()\n")
 
     def test_add_buttons(self, monkeypatch, capsys):
         """unittest for ResultsDialog.add_buttons
@@ -4797,15 +4797,15 @@ class TestResultsDialog:
             assert isinstance(item, testee.qtw.QPushButton)
         assert capsys.readouterr().out == (
                 "called HBox.__init__\n"
-                "called HBox.addStretch\n"
+                "called HBox.addStretch with args (1,)\n"
                 f"called PushButton.__init__ with args ('xx', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback1},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
+                "called HBox.addWidget with args PushButton () {}\n"
                 f"called PushButton.__init__ with args ('yy', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback2},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
-                "called HBox.addStretch\n"
-                "called VBox.addLayout with arg MockHBoxLayout\n")
+                "called HBox.addWidget with args PushButton () {}\n"
+                "called HBox.addStretch with args (1,)\n"
+                "called VBox.addLayout with args HBox ()\n")
 
     def test_add_item_to_list(self, monkeypatch, capsys):
         """unittest for ResultsDialog.add_item_to_list
@@ -4813,7 +4813,7 @@ class TestResultsDialog:
         monkeypatch.setattr(testee.qtw, 'QTreeWidgetItem', mockqtw.MockTreeItem)
         testobj = self.setup_testobj(monkeypatch, capsys)
         listbox = mockqtw.MockTreeWidget()
-        assert capsys.readouterr().out == "called Tree.__init__\n"
+        assert capsys.readouterr().out == "called TreeWidget.__init__ with args () {}\n"
         testobj.add_item_to_list(listbox, 'loc', 'root', 'title')
         assert capsys.readouterr().out == (
                 "called TreeItem.__init__ with args ()\n"
@@ -4828,7 +4828,7 @@ class TestResultsDialog:
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         listbox = mockqtw.MockTreeWidget()
-        assert capsys.readouterr().out == "called Tree.__init__\n"
+        assert capsys.readouterr().out == "called TreeWidget.__init__ with args () {}\n"
         assert testobj.get_next_item(listbox) == 'x'
         assert capsys.readouterr().out == "called Tree.itemBelow with arg called Tree.currentItem\n"
 
@@ -4837,16 +4837,16 @@ class TestResultsDialog:
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         listbox = mockqtw.MockTreeWidget()
-        assert capsys.readouterr().out == "called Tree.__init__\n"
+        assert capsys.readouterr().out == "called TreeWidget.__init__ with args () {}\n"
         assert testobj.get_prev_item(listbox) == 'x'
         assert capsys.readouterr().out == "called Tree.itemAbove with arg called Tree.currentItem\n"
 
     def test_getselection(self, monkeypatch, capsys):
-        """unittest for ResultsDialog.getselection
+        """unittest for ResultsDialog.getselectionLayout
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         listbox = mockqtw.MockTreeWidget()
-        assert capsys.readouterr().out == "called Tree.__init__\n"
+        assert capsys.readouterr().out == "called TreeWidget.__init__ with args () {}\n"
         assert testobj.getselection(listbox) == 'called Tree.currentItem'
         assert capsys.readouterr().out == ""
 
@@ -4855,7 +4855,7 @@ class TestResultsDialog:
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         listbox = mockqtw.MockTreeWidget()
-        assert capsys.readouterr().out == "called Tree.__init__\n"
+        assert capsys.readouterr().out == "called TreeWidget.__init__ with args () {}\n"
         testobj.setselection(listbox, 'item')
         assert capsys.readouterr().out == "called Tree.setCurrentItem with arg `item`\n"
 
@@ -4863,27 +4863,29 @@ class TestResultsDialog:
         """unittest for ResultsDialog.disable_widget
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
-        button = mockqtw.MockPushButton()
+        button = mockqtw.MockWidget()
         button.setEnabled(True)
-        assert capsys.readouterr().out == ("called PushButton.__init__ with args () {}\n"
-                                           "called PushButton.setEnabled with arg `True`\n")
+        assert capsys.readouterr().out == ("called Widget.__init__ with args () {}\n"
+                                           "called Widget.setEnabled with arg True\n")
         testobj.disable_widget(button)
-        assert capsys.readouterr().out == "called PushButton.setEnabled with arg `False`\n"
+        assert capsys.readouterr().out == "called Widget.setEnabled with arg False\n"
 
     def test_enable_button_if_disabled(self, monkeypatch, capsys):
         """unittest for ResultsDialog.enable_button_if_disabled
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         button = mockqtw.MockPushButton()
+        # breakpoint()
         button.setEnabled(True)
         assert capsys.readouterr().out == ("called PushButton.__init__ with args () {}\n"
-                                           "called PushButton.setEnabled with arg `True`\n")
+                                           "called PushButton.setEnabled with arg True\n")
         testobj.enable_button_if_disabled(button)
-        assert capsys.readouterr().out == ""
+        assert capsys.readouterr().out == "called PushButton.isEnabled\n"
         button.setEnabled(False)
-        assert capsys.readouterr().out == "called PushButton.setEnabled with arg `False`\n"
+        assert capsys.readouterr().out == "called PushButton.setEnabled with arg False\n"
         testobj.enable_button_if_disabled(button)
-        assert capsys.readouterr().out == "called PushButton.setEnabled with arg `True`\n"
+        assert capsys.readouterr().out == ("called PushButton.isEnabled\n"
+                                           "called PushButton.setEnabled with arg True\n")
 
     def test_get_item_data(self, monkeypatch, capsys):
         """unittest for ResultsDialog.get_item_data
@@ -4906,7 +4908,7 @@ class TestResultsDialog:
         testobj.master = types.SimpleNamespace()
         testobj.accept()
         assert not testobj.master.srchlist
-        assert capsys.readouterr().out == "called Dialog.accept\n"
+        assert capsys.readouterr().out == "called ResultsDialog.accept\n"
 
     def test_reject(self, monkeypatch, capsys):
         """unittest for ResultsDialog.reject
@@ -4916,4 +4918,4 @@ class TestResultsDialog:
         testobj.master = types.SimpleNamespace()
         testobj.reject()
         assert not testobj.master.srchlist
-        assert capsys.readouterr().out == "called Dialog.reject\n"
+        assert capsys.readouterr().out == "called ResultsDialog.reject\n"
