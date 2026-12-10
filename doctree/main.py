@@ -747,12 +747,12 @@ class MainWindow:
             # remove item (and subitems) from tree and itemdict
             # they're buffered in (self.)cut_from_itemdict because we still need them
             self.add_node_on_paste = False
-            # oldloc, prev = self.gui.tree.removeitem(current, cut_from_itemdict)
+            # bij verwijderen aangeven dat het huidige item niet onthouden hoeft te worden
+            self.activeitem = None
             oldloc, prev = self.gui.tree.removeitem(current)[:2]  # het derde geretourneerde
             # element bevat de verwijderde gegevens, is misschien te gebruiken ipv cut_from_itemdict?
             # de wx versie verwacht dat cut_from_itemdict wordt meegegeven en retourneert deze niet,
             # de qt versie bepaalt hem opnieuw
-            self.activeitem = None
 
             # remove item(s) from view(s)
             removed = [x[0] for x in cut_from_itemdict]
@@ -1328,7 +1328,6 @@ class MainWindow:
     def check_active(self):
         """zorgen dat de editor inhoud voor het huidige item bewaard wordt in de treectrl"""
         if self.activeitem:
-            # print(f'in main.check_active, {self.activeitem=}')
             ref = self.gui.tree.getitemkey(self.activeitem)
             pos = self.gui.editor.get_text_position()
             if ref != -1:
@@ -1343,12 +1342,10 @@ class MainWindow:
                     self.itemdict[ref] = (titel, content)
                 self.gui.editor.mark_dirty(False)
                 self.set_project_dirty(True)
-        # print('end of main.check_active')
 
     def activate_item(self, item):
         """meegegeven item "actief" maken (accentueren en in de editor zetten)"""
         self.activeitem = item
-        # print(f'in main.activate_item, nieuw {self.activeitem=}')
         ref = self.gui.tree.getitemkey(item)
         tekst = self.opts['RootData'] if ref == -1 else self.itemdict[ref][1]
         self.gui.editor.set_contents(tekst)  # , titel)
@@ -1359,7 +1356,6 @@ class MainWindow:
                 self.text_positions[ref] = self.gui.editor.get_text_position()
         self.gui.editor.mark_dirty(False)
         self.gui.editor.openup(True)
-        # print('end of main.activate_item')
 
     def update_current_text(self):
         """haal de tekst nog een keer op voor het geval er iets gewijzigd is
